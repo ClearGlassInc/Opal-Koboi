@@ -166,6 +166,32 @@
       opacity: .5;
       margin-right: .5em;
     }
+
+    /* Scroll progress bar — fixed thin accent line at viewport top */
+    .spec-progress {
+      position: fixed; top: 0; left: 0; height: 2px;
+      width: 0%; z-index: 200; pointer-events: none;
+      background: linear-gradient(90deg, var(--cyan), var(--blue-electric) 50%, var(--violet));
+      box-shadow: 0 0 8px rgba(52,227,234,.55);
+      transition: width 80ms linear;
+      will-change: width;
+    }
+    @media (prefers-reduced-motion: reduce) { .spec-progress { transition: none; } }
+
+    /* Spec section reveal — same as [data-reveal] but additive for spec elements */
+    .spec-reveal {
+      opacity: 0; transform: translateY(16px);
+      transition: opacity .65s var(--ease-out), transform .65s var(--ease-out);
+    }
+    .spec-reveal.is-in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .spec-reveal { opacity: 1; transform: none; transition: none; }
+    }
+
+    /* Table row reveal stripe — applied by JS */
+    .spec-doc tr.spec-reveal {
+      transition: opacity .4s var(--ease-out), transform .4s var(--ease-out);
+    }
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -271,8 +297,11 @@
   </div>
 </nav>
 
+  <!-- Scroll progress indicator — thin accent line at top of viewport -->
+  <div class="spec-progress" aria-hidden="true"></div>
+
   <main id="main" class="shell">
-    <div class="container spec-doc" data-reveal>
+    <div class="container spec-doc">
 
 <header id="title-block-header">
 <h1 class="title">CLEARGLASS Guardian Command Nexus Specification</h1>
@@ -1068,6 +1097,84 @@ integrations.</li>
       var onScroll = function () { nav.classList.toggle('is-stuck', window.scrollY > 8); };
       onScroll();
       window.addEventListener('scroll', onScroll, { passive: true });
+    })();
+
+    /* Spec page enhancements: scroll progress + per-section reveals */
+    (function () {
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* 1. Scroll progress bar */
+      var progress = document.querySelector('.spec-progress');
+      if (progress) {
+        var updateProgress = function () {
+          var doc = document.documentElement;
+          var scrolled = doc.scrollTop;
+          var total = doc.scrollHeight - doc.clientHeight;
+          var pct = total > 0 ? Math.min(100, (scrolled / total) * 100) : 0;
+          progress.style.width = pct + '%';
+        };
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        updateProgress();
+      }
+
+      /* 2. Per-section scroll reveals — add .spec-reveal to spec-doc children */
+      if (!reduceMotion && 'IntersectionObserver' in window) {
+        var specDoc = document.querySelector('.spec-doc');
+        if (!specDoc) return;
+
+        /* Collect reveal targets: h2, h3, table, pre, ul, ol, and p if direct child */
+        var targets = Array.from(specDoc.querySelectorAll('h2, h3, table, pre, ul, ol'));
+        /* Also reveal h1 elements (section titles) */
+        Array.prototype.push.apply(targets, Array.from(specDoc.querySelectorAll('h1')));
+
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) {
+              en.target.classList.add('is-in');
+              io.unobserve(en.target);
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+
+        targets.forEach(function (el, i) {
+          el.classList.add('spec-reveal');
+          /* Stagger: cap at 200ms so deep sections don't wait too long */
+          el.style.transitionDelay = Math.min(i * 20, 200) + 'ms';
+          io.observe(el);
+        });
+
+        /* 3. Code block data-flow scan: a subtle horizontal line sweeps pre blocks */
+        var pres = Array.from(specDoc.querySelectorAll('pre'));
+        pres.forEach(function (pre) {
+          pre.style.position = 'relative';
+          pre.style.overflow = 'hidden';
+          var beam = document.createElement('span');
+          beam.setAttribute('aria-hidden', 'true');
+          beam.style.cssText =
+            'position:absolute;left:0;right:0;height:1px;' +
+            'background:linear-gradient(90deg,transparent,rgba(52,227,234,.4),transparent);' +
+            'top:0;pointer-events:none;opacity:0;';
+          pre.appendChild(beam);
+
+          var preIO = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+              if (!en.isIntersecting) return;
+              /* Delay so the pre reveal finishes first */
+              setTimeout(function () {
+                beam.style.transition = 'transform 1.1s cubic-bezier(.16,.84,.30,1), opacity .2s ease';
+                beam.style.transform = 'translateY(0)';
+                beam.style.opacity = '1';
+                setTimeout(function () {
+                  beam.style.transform = 'translateY(' + pre.offsetHeight + 'px)';
+                  beam.style.opacity = '0';
+                }, 1100);
+              }, 300);
+              preIO.unobserve(en.target);
+            });
+          }, { threshold: 0.4 });
+          preIO.observe(pre);
+        });
+      }
     })();
   </script>
 </body>

@@ -214,6 +214,7 @@ h1,h2,h3,h4 { font-family: var(--font-display); color: var(--text-hi); line-heig
   position: absolute; left: 0; right: 0; height: 220px;
   background: linear-gradient(180deg, transparent, rgba(52,227,234,.045) 50%, transparent);
   animation: field-scan 11s linear infinite;
+  will-change: top;
 }
 /* vignette + noise */
 .field__vignette {

@@ -91,10 +91,14 @@
   <main id="main" class="shell">
 
     <!-- ================================= HERO ================================= -->
-    <section class="section hero">
-      <div class="container hero__grid">
+    <section class="section hero" style="position:relative">
+      <!-- Node network canvas — decorative infrastructure topology -->
+      <div class="cg-node-canvas-wrap" aria-hidden="true">
+        <canvas id="cg-node-canvas" aria-hidden="true"></canvas>
+      </div>
+      <div class="container hero__grid" style="position:relative;z-index:1">
         <div data-reveal>
-          <span class="eyebrow">Defense Grade Operations Layer</span>
+          <span class="eyebrow" data-type data-type-delay="300" data-type-speed="32">Defense Grade Operations Layer</span>
           <h1 class="hero__title">
             Command the<br><span class="glx">autonomous</span> frontier.
           </h1>
@@ -133,7 +137,7 @@
         </div>
 
         <!-- HUD console panel -->
-        <div class="hud glass glass--ticks glass--pulse" data-reveal data-delay="120" data-tilt>
+        <div class="hud glass glass--ticks glass--pulse" data-reveal data-delay="120" data-tilt data-signal-entry data-telemetry>
           <div class="hud__bar">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="5"/></svg>
             Live Operations Feed
@@ -179,25 +183,25 @@
     <section class="section" id="telemetry" style="padding-top:0">
       <div class="container">
         <div class="grid metrics">
-          <article class="metric glass frame--cut" data-reveal data-tilt>
+          <article class="metric glass frame--cut" data-reveal data-tilt data-signal-entry>
             <div class="metric__head"><span class="label-mono">Active Nodes</span><span class="chip chip--live"><span class="chip__dot"></span>Live</span></div>
             <div class="metric__num"><span data-count="248">0</span></div>
             <div class="metric__delta up">▲ 12 since shift start</div>
             <svg class="metric__spark" viewBox="0 0 120 36" preserveAspectRatio="none"><path d="M0 28 L15 24 L30 26 L45 18 L60 20 L75 12 L90 14 L105 6 L120 9"/></svg>
           </article>
-          <article class="metric glass frame--cut" data-reveal data-delay="80" data-tilt>
+          <article class="metric glass frame--cut" data-reveal data-delay="80" data-tilt data-signal-entry>
             <div class="metric__head"><span class="label-mono">Threats Neutralized</span><span class="chip chip--ok"><span class="chip__dot"></span>24h</span></div>
             <div class="metric__num"><span data-count="1394">0</span></div>
             <div class="metric__delta up">▲ 8.2% vs. prior cycle</div>
             <svg class="metric__spark" viewBox="0 0 120 36" preserveAspectRatio="none"><path d="M0 30 L15 22 L30 24 L45 16 L60 18 L75 10 L90 13 L105 8 L120 4"/></svg>
           </article>
-          <article class="metric glass frame--cut" data-reveal data-delay="160" data-tilt>
+          <article class="metric glass frame--cut" data-reveal data-delay="160" data-tilt data-signal-entry>
             <div class="metric__head"><span class="label-mono">Mean Latency</span><span class="chip chip--warn"><span class="chip__dot"></span>Watch</span></div>
             <div class="metric__num"><span data-count="42">0</span><small>ms</small></div>
             <div class="metric__delta down">▼ 3ms auto-optimized</div>
             <svg class="metric__spark" viewBox="0 0 120 36" preserveAspectRatio="none"><path d="M0 10 L15 14 L30 11 L45 18 L60 15 L75 22 L90 19 L105 24 L120 21"/></svg>
           </article>
-          <article class="metric glass frame--cut" data-reveal data-delay="240" data-tilt>
+          <article class="metric glass frame--cut" data-reveal data-delay="240" data-tilt data-signal-entry>
             <div class="metric__head"><span class="label-mono">Model Confidence</span><span class="chip chip--violet"><span class="chip__dot"></span>AI</span></div>
             <div class="metric__num"><span data-count="0.991">0</span></div>
             <div class="metric__delta up">▲ stable convergence</div>
@@ -217,7 +221,7 @@
         </div>
 
         <div class="grid cards">
-          <article class="card glass glass--ticks" data-reveal data-tilt>
+          <article class="card glass glass--ticks" data-reveal data-tilt data-signal-entry>
             <div class="card__top">
               <div class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 L20 6 V12 C20 17 16 21 12 22 C8 21 4 17 4 12 V6 Z"/><path d="M9 12l2 2 4-4"/></svg></div>
               <span class="chip chip--ok"><span class="chip__dot"></span>Hardened</span>
@@ -227,7 +231,7 @@
             <div class="card__foot"><span class="label-mono">AES-256 / GCM</span><span class="label-mono" style="color:var(--cyan)">SEC-01</span></div>
           </article>
 
-          <article class="card glass glass--ticks" data-reveal data-delay="80" data-tilt>
+          <article class="card glass glass--ticks" data-reveal data-delay="80" data-tilt data-signal-entry>
             <div class="card__top">
               <div class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></div>
               <span class="chip chip--violet"><span class="chip__dot"></span>Autonomous</span>
@@ -237,7 +241,7 @@
             <div class="card__foot"><span class="label-mono">312ms loop</span><span class="label-mono" style="color:var(--cyan)">AI-02</span></div>
           </article>
 
-          <article class="card glass glass--ticks" data-reveal data-delay="160" data-tilt>
+          <article class="card glass glass--ticks" data-reveal data-delay="160" data-tilt data-signal-entry>
             <div class="card__top">
               <div class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></div>
               <span class="chip chip--live"><span class="chip__dot"></span>Streaming</span>
@@ -247,7 +251,7 @@
             <div class="card__foot"><span class="label-mono">1.42M ev/s</span><span class="label-mono" style="color:var(--cyan)">TEL-03</span></div>
           </article>
 
-          <article class="card glass glass--ticks" data-reveal data-tilt>
+          <article class="card glass glass--ticks" data-reveal data-tilt data-signal-entry>
             <div class="card__top">
               <div class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
               <span class="chip chip--ok"><span class="chip__dot"></span>Sealed</span>
@@ -257,7 +261,7 @@
             <div class="card__foot"><span class="label-mono">Block #48,213</span><span class="label-mono" style="color:var(--cyan)">AUD-04</span></div>
           </article>
 
-          <article class="card glass glass--ticks" data-reveal data-delay="80" data-tilt>
+          <article class="card glass glass--ticks" data-reveal data-delay="80" data-tilt data-signal-entry>
             <div class="card__top">
               <div class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg></div>
               <span class="chip chip--warn"><span class="chip__dot"></span>Adaptive</span>
@@ -267,7 +271,7 @@
             <div class="card__foot"><span class="label-mono">312ms converge</span><span class="label-mono" style="color:var(--cyan)">SIM-05</span></div>
           </article>
 
-          <article class="card glass glass--ticks" data-reveal data-delay="160" data-tilt>
+          <article class="card glass glass--ticks" data-reveal data-delay="160" data-tilt data-signal-entry>
             <div class="card__top">
               <div class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v6H4zM4 14h16v6H4z"/><path d="M8 7h.01M8 17h.01"/></svg></div>
               <span class="chip chip--ok"><span class="chip__dot"></span>Federated</span>
@@ -283,7 +287,7 @@
     <!-- =============================== SYSTEMS / LOG =============================== -->
     <section class="section" id="systems">
       <div class="container grid" style="grid-template-columns: 1.1fr 1fr; align-items:start; gap:clamp(20px,3vw,40px)">
-        <div class="trace glass glass--stealth" data-reveal>
+        <div class="trace glass glass--stealth" data-reveal data-signal-entry data-telemetry>
           <div class="trace__head">
             <span class="chip chip--live"><span class="chip__dot"></span>Live</span>
             <h3>System Event Stream</h3>
@@ -387,7 +391,7 @@
     <!-- ================================ CTA BAND ================================ -->
     <section class="section cta-band">
       <div class="container" data-reveal>
-        <div class="glass glass--pulse frame--cut">
+        <div class="glass glass--pulse frame--cut" data-signal-entry>
           <span class="eyebrow" style="justify-content:center">Deploy SENTINEL</span>
           <h2>Take command of the systems you can't afford to lose.</h2>
           <p>Stand up a hardened operations layer over your autonomous fleet in days — not quarters. Full audit, full oversight, full speed.</p>
@@ -511,5 +515,6 @@
 
   <script src="assets/js/console.js" defer></script>
   <script src="assets/js/control-surface.js" defer></script>
+  <script src="assets/js/clearglass-motion.js" defer></script>
 </body>
 </html>

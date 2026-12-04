@@ -212,8 +212,10 @@ h1,h2,h3,h4 { font-family: var(--font-display); color: var(--text-hi); line-heig
 /* slow drifting scan line across whole viewport */
 .field__scan {
   position: absolute; left: 0; right: 0; height: 220px;
+  top: -240px; /* fixed anchor; animation uses transform */
   background: linear-gradient(180deg, transparent, rgba(52,227,234,.045) 50%, transparent);
   animation: field-scan 11s linear infinite;
+  will-change: transform;
 }
 /* vignette + noise */
 .field__vignette {
@@ -642,7 +644,7 @@ h1,h2,h3,h4 { font-family: var(--font-display); color: var(--text-hi); line-heig
 [data-reveal].is-in { opacity: 1; transform: none; }
 
 /* -------------------------------------------------------- 14. KEYFRAMES */
-@keyframes field-scan { 0% { top: -240px; } 100% { top: 120%; } }
+@keyframes field-scan { 0% { transform: translateY(0); } 100% { transform: translateY(calc(120vh + 240px)); } }
 @keyframes border-flow { 0% { background-position: 0 0, 0% 50%; } 100% { background-position: 0 0, 300% 50%; } }
 @keyframes ripple { to { transform: scale(2.4); opacity: 0; } }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -664,14 +666,16 @@ h1,h2,h3,h4 { font-family: var(--font-display); color: var(--text-hi); line-heig
 
 /* Ambient horizontal scan across the background field */
 @keyframes field-scan-h {
-  0%   { left: -280px; }
-  100% { left: 110%; }
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(calc(110vw + 280px)); }
 }
 .field__scan-h {
   position: absolute; top: 0; bottom: 0; width: 280px;
+  left: -280px; /* fixed anchor; animation uses transform */
   background: linear-gradient(90deg, transparent, rgba(52,227,234,.022) 50%, transparent);
   animation: field-scan-h 26s linear infinite;
   animation-delay: -14s;
+  will-change: transform;
 }
 
 /* Metric card hover scan — a single-pixel horizontal beam that sweeps down */
@@ -807,3 +811,70 @@ h1,h2,h3,h4 { font-family: var(--font-display); color: var(--text-hi); line-heig
   animation: none !important;
   border: 1px solid var(--glass-stroke-hi);
 }
+
+/* ── Node network canvas ── */
+/* Positioned inside its parent container; aria-hidden so it's purely decorative. */
+.cg-node-canvas-wrap {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  border-radius: inherit;
+}
+#cg-node-canvas {
+  display: block; position: absolute; inset: 0;
+  opacity: .55; mix-blend-mode: screen;
+}
+
+/* ── Signal entry pulse ── */
+/* JS injects .cg-signal-bar child into [data-signal-entry] panels;
+   one-shot left-border sweep fires when the panel enters the viewport. */
+@keyframes cg-signal-entry {
+  0%   { transform: translateY(-100%); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { transform: translateY(200%); opacity: 0; }
+}
+.cg-signal-bar {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+  background: linear-gradient(180deg, transparent, var(--cyan) 50%, transparent);
+  opacity: 0; pointer-events: none; z-index: 3;
+  transform: translateY(-100%);
+}
+.cg-signal-entered .cg-signal-bar {
+  animation: cg-signal-entry .9s var(--ease-out) forwards;
+}
+
+/* ── Telemetry shimmer ── */
+/* JS injects .cg-shimmer-layer child into [data-telemetry] panels.
+   Brief bright wash across the surface on each data tick. */
+@keyframes cg-shimmer {
+  0%   { opacity: 0; transform: translateX(-120%) skewX(-8deg); }
+  35%  { opacity: 1; }
+  100% { opacity: 0; transform: translateX(120%) skewX(-8deg); }
+}
+.cg-shimmer-layer {
+  position: absolute; inset: 0;
+  background: linear-gradient(105deg, transparent 20%, rgba(52,227,234,.052) 50%, transparent 80%);
+  pointer-events: none; z-index: 4; border-radius: inherit;
+  opacity: 0; transform: translateX(-120%) skewX(-8deg);
+  will-change: transform, opacity;
+}
+.cg-shimmer-layer.is-active {
+  animation: cg-shimmer 1.2s var(--ease-out) forwards;
+}
+
+/* ── Typing cursor — only active while .cg-typing class is present ── */
+.cg-typing::after {
+  content: "▮";
+  color: var(--cyan);
+  animation: cg-cursor-blink .8s step-end infinite;
+  font-size: .85em; margin-left: .1em;
+}
+@keyframes cg-cursor-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+/* Suppress extras in reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .cg-signal-bar,
+  .cg-shimmer-layer,
+  .cg-typing::after { display: none !important; }
+  #cg-node-canvas { display: none !important; }
+}
+[data-perf="low"] #cg-node-canvas { display: none !important; }

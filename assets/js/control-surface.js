@@ -396,8 +396,6 @@
       this.label  = $("[data-cs-status-label]", this.el);
       this.dot    = $(".cs-dot", this.status);
       this.clock  = $("[data-cs-clock]", this.el);
-      $$("[data-cs-open-palette]").forEach((b) => b.addEventListener("click", () => Palette.open()));
-      $$("[data-cs-open-drawer]").forEach((b) => b.addEventListener("click", () => Drawer.open()));
 
       // Sticky elevation when scrolled.
       const onScroll = () => this.el.classList.toggle("is-stuck", window.scrollY > 8);
@@ -412,6 +410,8 @@
       this.initScrollSpy();
       Telemetry.subscribe((systems, global) => this.reflect(global));
     },
+    // NOTE: open-palette / open-drawer button wiring intentionally moved to boot()
+    // so it applies on every page regardless of [data-cs-bar] presence.
     reflect(global) {
       if (this.status) this.status.setAttribute("data-state", global);
       if (this.label)  this.label.textContent = global;
@@ -435,8 +435,6 @@
     init() {
       this.el = $("[data-cs-rail]"); if (!this.el) return;
       this.statusBtn = $("[data-cs-rail-status]", this.el);
-      $$("[data-cs-open-palette]", this.el).forEach((b) => b.addEventListener("click", () => Palette.open()));
-      $$("[data-cs-open-drawer]", this.el).forEach((b) => b.addEventListener("click", () => Drawer.open()));
       Telemetry.subscribe((systems, global) => {
         if (this.statusBtn) {
           this.statusBtn.setAttribute("data-state", global);
@@ -468,7 +466,14 @@
     openDrawer: () => Drawer.open(),
   };
 
-  const boot = () => { Bar.init(); Rail.init(); Palette.init(); Drawer.init(); Telemetry.start(); };
+  const boot = () => {
+    Bar.init(); Rail.init(); Palette.init(); Drawer.init(); Telemetry.start();
+    // Wire every [data-cs-open-palette] and [data-cs-open-drawer] button on the page.
+    // Done here rather than inside Bar/Rail so the triggers work on pages that use a
+    // custom nav (e.g. spec.html's .cg-nav) instead of the full .cs-bar element.
+    $$("[data-cs-open-palette]").forEach((b) => b.addEventListener("click", () => Palette.open()));
+    $$("[data-cs-open-drawer]").forEach((b) => b.addEventListener("click", () => Drawer.open()));
+  };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();

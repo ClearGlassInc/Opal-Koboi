@@ -201,6 +201,10 @@
       this.el.addEventListener("pointerdown", (e) => { if (e.target === this.el) this.close(); });
       this._untrap = null;
 
+      // Wire ALL palette-open trigger buttons across the page (bar, spec nav, etc.).
+      // Done here rather than in Bar.init() so wiring always runs even when [data-cs-bar] is absent.
+      $$("[data-cs-open-palette]").forEach((b) => b.addEventListener("click", () => this.open()));
+
       // Global hotkey: ⌘K / Ctrl-K, plus "/" when nothing is focused.
       document.addEventListener("keydown", (e) => {
         const k = e.key.toLowerCase();
@@ -330,14 +334,19 @@
       this.body = $("[data-cs-drawer-body]", this.el);
       this.meta = $("[data-cs-drawer-meta]", this.el);
       $$("[data-cs-drawer-close]", this.el).forEach((b) => b.addEventListener("click", () => this.close()));
-      this.scrim.addEventListener("click", () => this.close());
+      if (this.scrim) this.scrim.addEventListener("click", () => this.close());
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !this.el.hidden) this.close(); });
+
+      // Wire ALL drawer-open trigger buttons across the page (bar status button, etc.).
+      // Done here so wiring always runs even when [data-cs-bar] is absent.
+      $$("[data-cs-open-drawer]").forEach((b) => b.addEventListener("click", () => this.open()));
+
       Telemetry.subscribe(() => { if (!this.el.hidden) this.render(); });
     },
     open() {
       if (!this.el.hidden) return;
       this.lastFocus = document.activeElement;
-      this.scrim.hidden = false; this.el.hidden = false; lockScroll(true);
+      if (this.scrim) this.scrim.hidden = false; this.el.hidden = false; lockScroll(true);
       this.render();
       // next frame so the transform transition runs from off-canvas
       requestAnimationFrame(() => {
@@ -349,7 +358,7 @@
     close() {
       if (this.el.hidden) return;
       this.el.classList.remove("is-open");
-      const finish = () => { this.el.hidden = true; this.scrim.hidden = true; lockScroll(false);
+      const finish = () => { this.el.hidden = true; if (this.scrim) this.scrim.hidden = true; lockScroll(false);
         if (this._untrap) { this._untrap(); this._untrap = null; }
         if (this.lastFocus && this.lastFocus.focus) this.lastFocus.focus(); };
       if (reduceMotion) finish();
@@ -396,8 +405,6 @@
       this.label  = $("[data-cs-status-label]", this.el);
       this.dot    = $(".cs-dot", this.status);
       this.clock  = $("[data-cs-clock]", this.el);
-      $$("[data-cs-open-palette]").forEach((b) => b.addEventListener("click", () => Palette.open()));
-      $$("[data-cs-open-drawer]").forEach((b) => b.addEventListener("click", () => Drawer.open()));
 
       // Sticky elevation when scrolled.
       const onScroll = () => this.el.classList.toggle("is-stuck", window.scrollY > 8);

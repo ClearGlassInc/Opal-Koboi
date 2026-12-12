@@ -166,6 +166,28 @@
       opacity: .5;
       margin-right: .5em;
     }
+
+    /* ── Reading progress bar — data-flow signal for the spec document ── */
+    @keyframes spec-flow {
+      0%   { background-position: 0% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .spec-progress {
+      position: fixed; top: 54px; left: 0; right: 0; z-index: 99;
+      height: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--blue-electric), var(--violet), var(--cyan));
+      background-size: 200% 100%;
+      animation: spec-flow 4s linear infinite;
+      transform-origin: left;
+      transform: scaleX(0);
+      transition: transform 80ms linear;
+      pointer-events: none;
+      opacity: 0.75;
+      will-change: transform;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .spec-progress { transition: none; animation: none; }
+    }
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -270,6 +292,7 @@
     <a class="cg-nav__back" href="index.html">← SENTINEL Console</a>
   </div>
 </nav>
+  <div class="spec-progress" id="spec-progress" aria-hidden="true"></div>
 
   <main id="main" class="shell">
     <div class="container spec-doc" data-reveal>
@@ -1068,6 +1091,19 @@ integrations.</li>
       var onScroll = function () { nav.classList.toggle('is-stuck', window.scrollY > 8); };
       onScroll();
       window.addEventListener('scroll', onScroll, { passive: true });
+    })();
+
+    /* Reading progress bar — fills horizontally as the spec is scrolled */
+    (function () {
+      var bar = document.getElementById('spec-progress');
+      if (!bar) return;
+      var update = function () {
+        var total = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = total > 0 ? Math.min(window.scrollY / total, 1) : 0;
+        bar.style.transform = 'scaleX(' + pct + ')';
+      };
+      window.addEventListener('scroll', update, { passive: true });
+      update();
     })();
   </script>
 </body>

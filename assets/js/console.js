@@ -17,6 +17,28 @@
   );
   if (lowPerf) document.documentElement.setAttribute("data-perf", "low");
 
+  /* ─── Dynamic FPS monitor: demote to low-perf if sustained FPS < 30 ─── */
+  // Catches software-limited cases that hardware hints alone cannot detect.
+  // Runs a 2-second rAF sample after page load — zero ongoing overhead.
+  if (!lowPerf && !reduceMotion) {
+    let _fpsFrames = 0, _fpsStart = null, _fpsRaf = null;
+    const _fpsMeasure = (ts) => {
+      if (!_fpsStart) _fpsStart = ts;
+      _fpsFrames++;
+      if (ts - _fpsStart < 2000) {
+        _fpsRaf = requestAnimationFrame(_fpsMeasure);
+      } else {
+        const fps = _fpsFrames / ((ts - _fpsStart) / 1000);
+        if (fps < 30) document.documentElement.setAttribute("data-perf", "low");
+      }
+    };
+    _fpsRaf = requestAnimationFrame(_fpsMeasure);
+    // Cancel cleanly if the tab hides before measurement completes.
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && _fpsRaf) { cancelAnimationFrame(_fpsRaf); _fpsRaf = null; }
+    }, { once: true });
+  }
+
   /* ─── Visibility-aware animation pausing (single consolidated handler) ─── */
   // Pauses expensive continuous animations while the tab is hidden to save CPU.
   // Covers both the background field and radar elements.

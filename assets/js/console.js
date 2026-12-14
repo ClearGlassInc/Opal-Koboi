@@ -21,7 +21,7 @@
   // Pauses expensive continuous animations while the tab is hidden to save CPU.
   // Covers both the background field and radar elements.
   const PAUSEABLE_SEL =
-    ".field__scan, .field__scan-h, .field__bloom--1, .field__bloom--2, .field__bloom--3, .radar__sweep, .glass--pulse";
+    ".field__scan, .field__scan-h, .field__bloom--1, .field__bloom--2, .field__bloom--3, .radar__sweep, .radar__blip, .glass--pulse, .btn__pip";
   const setAnimPause = (paused) => {
     const val = paused ? "paused" : "";
     $$(PAUSEABLE_SEL).forEach((el) => { el.style.animationPlayState = val; });

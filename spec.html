@@ -166,10 +166,41 @@
       opacity: .5;
       margin-right: .5em;
     }
+
+    /* ── Pre / code block: tactical scan animation ── */
+    @keyframes spec-border-pulse {
+      0%, 100% { border-left-color: rgba(52,227,234,.22); box-shadow: none; }
+      50%       { border-left-color: rgba(52,227,234,.72); box-shadow: -2px 0 14px -4px rgba(52,227,234,.4); }
+    }
+    @keyframes spec-pre-scan {
+      0%   { top: -4px; opacity: 0; }
+      5%   { opacity: 1; }
+      95%  { opacity: .6; }
+      100% { top: 100%; opacity: 0; }
+    }
+    .spec-doc pre {
+      animation: spec-border-pulse 4s ease-in-out infinite;
+      position: relative;
+      overflow: hidden;
+    }
+    .spec-doc pre::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, var(--cyan), transparent 60%);
+      opacity: 0;
+      animation: spec-pre-scan 7s linear infinite;
+      pointer-events: none;
+    }
+    .spec-doc pre:nth-of-type(2)::after { animation-delay: -2.5s; }
+    .spec-doc pre:nth-of-type(3)::after { animation-delay: -4.8s; }
+    .spec-doc pre:nth-of-type(4)::after { animation-delay: -1.3s; }
+    .spec-doc pre:nth-of-type(5)::after { animation-delay: -6.1s; }
+    @media (prefers-reduced-motion: reduce) {
+      .spec-doc pre { animation: none; }
+      .spec-doc pre::after { display: none; }
+    }
   </style>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     /* ClearGlass minimal navigation bar for spec.html */
     .cg-nav {

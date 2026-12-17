@@ -751,6 +751,28 @@ h1,h2,h3,h4 { font-family: var(--font-display); color: var(--text-hi); line-heig
 }
 .hud__bar { position: relative; overflow: visible; }
 
+/* ---- Eyebrow line draw-in: triggers when the ancestor reveal enters view ---- */
+/* The ::before line starts at width:0 during the reveal delay, then draws in   */
+/* after the text has faded in, communicating data "arriving" at the section.   */
+@keyframes eyebrow-line-in {
+  from { width: 0; opacity: 0; }
+  to   { width: 26px; opacity: 1; }
+}
+[data-reveal].is-in .eyebrow::before {
+  animation: eyebrow-line-in 0.45s var(--ease-out) 0.35s both;
+}
+
+/* ---- Section target highlight — brief border pulse on hash navigation ---- */
+@keyframes section-arrive {
+  0%   { box-shadow: 0 0 0 0 rgba(52,227,234,.0); }
+  25%  { box-shadow: 0 -2px 0 0 rgba(52,227,234,.55); }
+  100% { box-shadow: 0 0 0 0 rgba(52,227,234,.0); }
+}
+:target > .section-head,
+:target > .container > .section-head {
+  animation: section-arrive 1.2s var(--ease-out) 0.1s both;
+}
+
 /* ------------------------------------------- 15. RESPONSIVE & REDUCED MOTION */
 @media (max-width: 900px) {
   .hero__grid { grid-template-columns: 1fr; }

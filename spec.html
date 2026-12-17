@@ -166,6 +166,20 @@
       opacity: .5;
       margin-right: .5em;
     }
+
+    /* Spec document entrance — CSS-only, fires immediately without requiring a
+       scroll threshold. The IntersectionObserver reveal system (threshold:0.15)
+       is unsuitable for a full-document container that spans many viewport
+       heights, as the threshold would never be reached at page load. */
+    @media (prefers-reduced-motion: no-preference) {
+      .spec-doc {
+        animation: spec-doc-in 0.65s cubic-bezier(.16, .84, .30, 1) both;
+      }
+    }
+    @keyframes spec-doc-in {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: none; }
+    }
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -272,7 +286,7 @@
 </nav>
 
   <main id="main" class="shell">
-    <div class="container spec-doc" data-reveal>
+    <div class="container spec-doc">
 
 <header id="title-block-header">
 <h1 class="title">CLEARGLASS Guardian Command Nexus Specification</h1>

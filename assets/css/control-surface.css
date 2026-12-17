@@ -145,9 +145,21 @@
 }
 .cs-nav a:hover { color: var(--text-hi); background: rgba(120,180,220,.06); }
 .cs-nav a[aria-current="true"] { color: var(--text-hi); }
-.cs-nav a[aria-current="true"]::after {
+/* Base state: indicator exists but invisible — enables smooth transition when
+   scrollspy applies aria-current, so section changes feel mechanical rather
+   than abrupt. */
+.cs-nav a::after {
   content: ""; position: absolute; left: 12px; right: 12px; bottom: 3px;
   height: 2px; border-radius: 2px; background: var(--cyan);
+  transform: scaleX(0); transform-origin: center;
+  transition: transform var(--t-mid) var(--cs-spring),
+              box-shadow var(--t-mid) var(--cs-snap),
+              opacity var(--t-mid) var(--cs-snap);
+  opacity: 0;
+}
+.cs-nav a:hover::after { transform: scaleX(0.5); opacity: 0.4; }
+.cs-nav a[aria-current="true"]::after {
+  transform: scaleX(1); opacity: 1;
   box-shadow: 0 0 10px -1px var(--cyan);
 }
 

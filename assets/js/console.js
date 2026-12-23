@@ -81,7 +81,7 @@
           bloomRaf = null;
           blooms.forEach((b, i) => {
             const depth = (i + 1) * 10;
-            b.style.transform = `translate(${(bx * depth).toFixed(2)}px, ${(by * depth).toFixed(2)}px)`;
+            b.style.translate = `${(bx * depth).toFixed(2)}px ${(by * depth).toFixed(2)}px`;
           });
         });
       }, { passive: true });
@@ -278,7 +278,19 @@
     });
   }
 
-  /* -------------------------- 10. Loading-state demo button */
+  /* ──────── 10. Scroll-progress telemetry bar ──────── */
+  const progressBar = $("[data-scroll-progress]");
+  if (progressBar && !reduceMotion) {
+    const updateProgress = () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      progressBar.style.transform = max > 0 ? `scaleX(${(window.scrollY / max).toFixed(4)})` : "scaleX(0)";
+    };
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    updateProgress();
+  }
+
+  /* -------------------------- 11. Loading-state demo button */
   $$("[data-loading-demo]").forEach((btn) => {
     btn.addEventListener("click", () => {
       if (btn.classList.contains("is-loading")) return;
@@ -292,7 +304,7 @@
     });
   });
 
-  /* ---------------------------------------------- 11. Mobile nav toggle */
+  /* ---------------------------------------------- 12. Mobile nav toggle */
   const toggle = $("[data-nav-toggle]");
   const nav = $("[data-nav]");
   if (toggle && nav) {

@@ -787,6 +787,20 @@ h1,h2,h3,h4 { font-family: var(--font-display); color: var(--text-hi); line-heig
   .metric::after { display: none; }
 }
 
+/* ── Scroll-progress telemetry bar ── */
+/* A 2 px neon line at the viewport top that grows left-to-right as the user
+   scrolls. scaleX is set by JS. Paused automatically for reduced-motion. */
+[data-scroll-progress] {
+  position: fixed; top: 0; left: 0; right: 0; height: 2px;
+  z-index: 200; pointer-events: none;
+  transform-origin: left; transform: scaleX(0); will-change: transform;
+  background: linear-gradient(90deg, var(--cyan), var(--blue-electric) 50%, var(--violet));
+  box-shadow: 0 0 6px rgba(52, 227, 234, 0.55);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-scroll-progress] { display: none; }
+}
+
 /* ── Performance adaptive: data-perf="low" applied by JS on limited hardware ── */
 /* Dims and slows ambient background animations to save battery/CPU.             */
 /* The page remains fully functional and readable.                               */

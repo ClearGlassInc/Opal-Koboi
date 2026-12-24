@@ -787,6 +787,24 @@ h1,h2,h3,h4 { font-family: var(--font-display); color: var(--text-hi); line-heig
   .metric::after { display: none; }
 }
 
+/* ── Scroll-progress indicator (injected by JS on pages with deep scroll) ── */
+/* A single-pixel hairline that fills left-to-right as the user scrolls.      */
+/* Uses the shared cyan accent; fades at the edges. Visibility-safe.          */
+.cg-scroll-progress {
+  position: fixed; top: 0; left: 0; z-index: 200;
+  height: 2px; width: 0%;
+  background: linear-gradient(90deg, transparent, var(--cyan) 15%, var(--blue-electric) 70%, var(--violet));
+  box-shadow: 0 0 10px 1px rgba(52,227,234,.55);
+  pointer-events: none; will-change: width;
+  transition: width .08s linear;
+}
+
+/* ── Spec-section heading reveal — applied via JS, staggered by order ── */
+/* Headings inside .spec-doc participate in the same reveal system as cards. */
+.spec-doc [data-reveal] { opacity: 0; transform: translateX(-10px) translateY(8px);
+  transition: opacity .55s var(--ease-out), transform .55s var(--ease-out); }
+.spec-doc [data-reveal].is-in { opacity: 1; transform: none; }
+
 /* ── Performance adaptive: data-perf="low" applied by JS on limited hardware ── */
 /* Dims and slows ambient background animations to save battery/CPU.             */
 /* The page remains fully functional and readable.                               */

@@ -88,6 +88,18 @@
     }
   }
 
+  /* ---- 2b. Spec-page: inject per-heading reveals before the IO runs ---- */
+  // When a .spec-doc wrapper is present (spec.html), replace the single
+  // wrapper-level reveal with individual reveals on every h2 and h3.
+  // This creates a progressive scroll-reveal on the long specification document
+  // instead of revealing the entire page at once.
+  const specDoc = $(".spec-doc");
+  if (specDoc && !reduceMotion) {
+    specDoc.removeAttribute("data-reveal");
+    specDoc.classList.add("is-in"); // show the container immediately
+    $$("h2, h3", specDoc).forEach((heading) => heading.setAttribute("data-reveal", ""));
+  }
+
   /* ----------------------------------------- 3. Reveal-on-scroll (IO) */
   const reveals = $$("[data-reveal]");
   if (reveals.length) {
@@ -276,6 +288,36 @@
       sweep.setAttribute("aria-hidden", "true");
       card.appendChild(sweep);
     });
+  }
+
+  /* ---- 9b. Scroll-progress bar injection ---- */
+  // Injected on pages with meaningful scroll depth. A thin hairline tracks
+  // scroll position — a navigation/orientation aid on long documents.
+  // Skipped when reduced-motion is enabled (position change is functional, not decorative,
+  // but we keep it consistent with the motion preference).
+  if (!reduceMotion) {
+    const scrollable = document.documentElement;
+    const bar = document.createElement("div");
+    bar.className = "cg-scroll-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+    let spRaf = null;
+    const updateProgress = () => {
+      spRaf = null;
+      const scrollTop  = scrollable.scrollTop || document.body.scrollTop;
+      const scrollMax  = scrollable.scrollHeight - scrollable.clientHeight;
+      if (scrollMax <= 0) { bar.style.width = "0%"; return; }
+      bar.style.width = `${Math.min(100, (scrollTop / scrollMax) * 100).toFixed(1)}%`;
+    };
+    window.addEventListener("scroll", () => {
+      if (spRaf) return;
+      spRaf = requestAnimationFrame(updateProgress);
+    }, { passive: true });
+    // Pause the scroll listener while tab is hidden.
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) updateProgress();
+    });
+    updateProgress();
   }
 
   /* -------------------------- 10. Loading-state demo button */

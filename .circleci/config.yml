@@ -105,6 +105,9 @@ jobs:
       - run:
           name: Run opal-koboi tests
           command: node test/opal-koboi.test.mjs
+      - run:
+          name: Animation system health check
+          command: node test/animation-health.mjs
 
   # ── Root Node.js package: build dist/ ─────────────────────────────────────
   build-node:

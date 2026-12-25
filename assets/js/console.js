@@ -10,12 +10,28 @@
   const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
 
   /* ─── Performance adaptive: apply data-perf="low" on limited hardware ─── */
-  // Uses read-only capability hints — no personal data collected.
+  // Phase 1: static capability hints (immediate, synchronous).
+  // Phase 2: FPS sampling — sets low-perf if sustained fps < 30 over 2s.
+  // Both use read-only capability signals. No personal data is collected.
   const lowPerf = (
     (navigator.hardwareConcurrency || 4) <= 2 ||
     (navigator.deviceMemory !== undefined && navigator.deviceMemory < 2)
   );
   if (lowPerf) document.documentElement.setAttribute("data-perf", "low");
+
+  // Phase 2: measure real rAF throughput for 2 s, then apply once if needed.
+  // Runs only when the page is foregrounded and static hints didn't already fire.
+  if (!lowPerf && !reduceMotion) {
+    let _fpsFrames = 0, _fpsStart = 0;
+    const _fpsMeasure = (now) => {
+      if (!_fpsStart) _fpsStart = now;
+      _fpsFrames++;
+      if (now - _fpsStart < 2000) { requestAnimationFrame(_fpsMeasure); return; }
+      if (_fpsFrames / ((now - _fpsStart) / 1000) < 30)
+        document.documentElement.setAttribute("data-perf", "low");
+    };
+    requestAnimationFrame(_fpsMeasure);
+  }
 
   /* ─── Visibility-aware animation pausing (single consolidated handler) ─── */
   // Pauses expensive continuous animations while the tab is hidden to save CPU.

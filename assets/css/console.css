@@ -751,6 +751,23 @@ h1,h2,h3,h4 { font-family: var(--font-display); color: var(--text-hi); line-heig
 }
 .hud__bar { position: relative; overflow: visible; }
 
+/* ── Spec doc: terminal code block signal pulse ──────────────────────────── */
+/* A slow, restrained glow sweep on the left accent bar of spec pre blocks,
+   reinforcing the "live terminal / active system" reading of code content. */
+@keyframes terminal-pulse {
+  0%, 100% { box-shadow: -2px 0 0 var(--cyan), -2px 0 8px rgba(52,227,234,.22); }
+  50%       { box-shadow: -2px 0 0 var(--cyan), -2px 0 18px rgba(52,227,234,.55); }
+}
+.spec-doc pre {
+  animation: terminal-pulse 4.5s ease-in-out infinite;
+}
+
+/* Spec doc table: very subtle row-entry glow on hover to highlight data rows */
+.spec-doc tr:hover td {
+  background: rgba(52,227,234,.045) !important;
+  transition: background .18s ease;
+}
+
 /* ------------------------------------------- 15. RESPONSIVE & REDUCED MOTION */
 @media (max-width: 900px) {
   .hero__grid { grid-template-columns: 1fr; }
@@ -782,6 +799,7 @@ h1,h2,h3,h4 { font-family: var(--font-display); color: var(--text-hi); line-heig
   [data-reveal] { opacity: 1; transform: none; }
   .btn:hover { transform: none; }
   .field__scan, .field__scan-h, .radar__sweep, .glass--pulse { animation: none; }
+  .spec-doc pre { animation: none !important; }
   /* Ensure sparklines display fully drawn if JS hasn't had a chance to initialize */
   .metric__spark path { stroke-dashoffset: 0 !important; stroke-dasharray: none !important; }
   .metric::after { display: none; }

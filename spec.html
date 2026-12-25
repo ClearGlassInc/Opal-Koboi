@@ -1069,6 +1069,31 @@ integrations.</li>
       onScroll();
       window.addEventListener('scroll', onScroll, { passive: true });
     })();
+
+    /* Section-level reveal for spec document — progressive intelligence reveal.
+       After the outer .spec-doc fades in, individual h2 headings and tables
+       reveal as the user reads down the page. Respects prefers-reduced-motion
+       and degrades gracefully without JS / IntersectionObserver. */
+    (function () {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (!('IntersectionObserver' in window)) return;
+      var style = document.createElement('style');
+      style.textContent =
+        '.spec-doc h2 { opacity: 0; transform: translateX(-10px);' +
+        '  transition: opacity .55s cubic-bezier(.16,.84,.30,1), transform .55s cubic-bezier(.16,.84,.30,1); }' +
+        '.spec-doc h2.cg-vis { opacity: 1; transform: none; }' +
+        '.spec-doc table { opacity: 0; transition: opacity .6s cubic-bezier(.16,.84,.30,1) .05s; }' +
+        '.spec-doc table.cg-vis { opacity: 1; }';
+      document.head.appendChild(style);
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add('cg-vis'); io.unobserve(en.target); }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
+      document.querySelectorAll('.spec-doc h2, .spec-doc table').forEach(function (el) {
+        io.observe(el);
+      });
+    })();
   </script>
 </body>
 </html>

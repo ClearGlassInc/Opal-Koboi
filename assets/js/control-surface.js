@@ -396,8 +396,6 @@
       this.label  = $("[data-cs-status-label]", this.el);
       this.dot    = $(".cs-dot", this.status);
       this.clock  = $("[data-cs-clock]", this.el);
-      $$("[data-cs-open-palette]").forEach((b) => b.addEventListener("click", () => Palette.open()));
-      $$("[data-cs-open-drawer]").forEach((b) => b.addEventListener("click", () => Drawer.open()));
 
       // Sticky elevation when scrolled.
       const onScroll = () => this.el.classList.toggle("is-stuck", window.scrollY > 8);
@@ -435,8 +433,6 @@
     init() {
       this.el = $("[data-cs-rail]"); if (!this.el) return;
       this.statusBtn = $("[data-cs-rail-status]", this.el);
-      $$("[data-cs-open-palette]", this.el).forEach((b) => b.addEventListener("click", () => Palette.open()));
-      $$("[data-cs-open-drawer]", this.el).forEach((b) => b.addEventListener("click", () => Drawer.open()));
       Telemetry.subscribe((systems, global) => {
         if (this.statusBtn) {
           this.statusBtn.setAttribute("data-state", global);
@@ -468,7 +464,13 @@
     openDrawer: () => Drawer.open(),
   };
 
-  const boot = () => { Bar.init(); Rail.init(); Palette.init(); Drawer.init(); Telemetry.start(); };
+  const boot = () => {
+    // Wire palette/drawer openers globally so buttons on any page (e.g. spec.html) work,
+    // not just on pages that include the full [data-cs-bar] control surface.
+    $$("[data-cs-open-palette]").forEach((b) => b.addEventListener("click", () => Palette.open()));
+    $$("[data-cs-open-drawer]").forEach((b) => b.addEventListener("click", () => Drawer.open()));
+    Bar.init(); Rail.init(); Palette.init(); Drawer.init(); Telemetry.start();
+  };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();

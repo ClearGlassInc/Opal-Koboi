@@ -166,6 +166,30 @@
       opacity: .5;
       margin-right: .5em;
     }
+
+    /* ── Code block signal glow — the left cyan border pulses very subtly,    */
+    /* communicating that the block is an active technical artefact.           */
+    @keyframes spec-code-pulse {
+      0%, 100% { border-left-color: var(--cyan); box-shadow: -2px 0 10px rgba(52,227,234,.08); }
+      50%       { border-left-color: var(--cyan-soft); box-shadow: -2px 0 18px rgba(52,227,234,.22); }
+    }
+    .spec-doc pre {
+      animation: spec-code-pulse 4.6s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .spec-doc pre { animation: none; }
+    }
+
+    /* ── Table row entry — rows gain a subtle left-border trace on hover to   */
+    /* evoke the row-selection feel of an operational data grid.               */
+    .spec-doc tr { transition: background var(--t-fast); }
+    .spec-doc tbody tr:hover td {
+      background: rgba(52,227,234,.045);
+    }
+    .spec-doc tbody tr:hover td:first-child {
+      border-left: 2px solid rgba(52,227,234,.55);
+      padding-left: calc(1rem - 1px);
+    }
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

@@ -785,6 +785,49 @@ h1,h2,h3,h4 { font-family: var(--font-display); color: var(--text-hi); line-heig
   /* Ensure sparklines display fully drawn if JS hasn't had a chance to initialize */
   .metric__spark path { stroke-dashoffset: 0 !important; stroke-dasharray: none !important; }
   .metric::after { display: none; }
+  /* Disable new enhancement animations — !important needed because these rules
+     are defined later in the stylesheet and would otherwise win the cascade. */
+  .eyebrow::before { animation: none !important; background: linear-gradient(90deg, transparent, var(--cyan)) !important; background-size: auto !important; }
+  .metric-value.count-done { animation: none !important; }
+  .section-signal-line { display: none !important; }
+}
+
+/* ── Eyebrow signal-line pulse: the decorative bar before each label gently   */
+/* breathes between dim and bright, evoking a live data-link indicator.       */
+@keyframes eyebrow-signal {
+  0%, 100% { opacity: .5; }
+  50%       { opacity: 1; box-shadow: 0 0 6px rgba(52,227,234,.55); }
+}
+.eyebrow::before {
+  animation: eyebrow-signal 3.2s ease-in-out infinite;
+}
+
+/* ── Counter-complete flash: brief cyan glow on a metric number after the     */
+/* count-up animation finishes. Applied by JS (.count-done class).             */
+@keyframes count-done-flash {
+  0%   { text-shadow: 0 0 0 transparent; }
+  30%  { text-shadow: 0 0 18px rgba(52,227,234,.75); }
+  100% { text-shadow: 0 0 0 transparent; }
+}
+.metric-value.count-done {
+  animation: count-done-flash .9s var(--ease-out) forwards;
+}
+
+/* ── Section entry signal: a right-traveling pulse along the top edge of a    */
+/* section when it first enters the viewport (.section-signal-line injected   */
+/* by JS as a sibling within the section container).                           */
+@keyframes section-signal {
+  0%   { transform: translateX(-101%); opacity: 0; }
+  8%   { opacity: .9; }
+  92%  { opacity: .7; }
+  100% { transform: translateX(0%);    opacity: 0; }
+}
+.section-signal-line {
+  position: absolute; left: 0; right: 0; top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan) 30%, var(--blue-electric) 70%, transparent);
+  transform: translateX(-101%);
+  pointer-events: none;
+  animation: section-signal 1.4s var(--ease-out) forwards;
 }
 
 /* ── Performance adaptive: data-perf="low" applied by JS on limited hardware ── */
@@ -807,3 +850,5 @@ h1,h2,h3,h4 { font-family: var(--font-display); color: var(--text-hi); line-heig
   animation: none !important;
   border: 1px solid var(--glass-stroke-hi);
 }
+[data-perf="low"] .eyebrow::before { animation-duration: 8s !important; }
+[data-perf="low"] .section-signal-line { display: none !important; }

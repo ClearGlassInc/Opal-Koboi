@@ -107,6 +107,28 @@
     }
   }
 
+  /* ---- 3b. Section entry signal pulse — fires once when a .section first enters
+       the viewport. Injects a 1px traveling line across the top of the section. */
+  if (!reduceMotion && "IntersectionObserver" in window) {
+    const sectionIO = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        const sec = en.target;
+        // Only fire once per section; skip sections that already have the line
+        if (sec.dataset.signalFired) return;
+        sec.dataset.signalFired = "1";
+        const line = document.createElement("div");
+        line.className = "section-signal-line";
+        line.setAttribute("aria-hidden", "true");
+        sec.style.position = sec.style.position || "relative";
+        sec.prepend(line);
+        line.addEventListener("animationend", () => line.remove(), { once: true });
+        sectionIO.unobserve(sec);
+      });
+    }, { threshold: 0.08 });
+    $$(".section").forEach((s) => sectionIO.observe(s));
+  }
+
   /* ------------------------------------- 4. Animated metric counters */
   const counters = $$("[data-count]");
   const runCount = (el) => {
@@ -118,7 +140,18 @@
       const p = Math.min((now - start) / dur, 1);
       const eased = 1 - Math.pow(1 - p, 3);
       el.textContent = (target * eased).toFixed(dec);
-      if (p < 1) requestAnimationFrame(tick);
+      if (p < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        // Brief glow flash on the nearest .metric-value ancestor/self when counting completes.
+        const mv = el.closest(".metric-value") || el.parentElement?.closest(".metric-value");
+        if (mv) {
+          mv.classList.remove("count-done");
+          void mv.offsetWidth; // force reflow so animation restarts if already applied
+          mv.classList.add("count-done");
+          mv.addEventListener("animationend", () => mv.classList.remove("count-done"), { once: true });
+        }
+      }
     };
     requestAnimationFrame(tick);
   };

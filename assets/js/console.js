@@ -292,7 +292,28 @@
     });
   });
 
-  /* ---------------------------------------------- 11. Mobile nav toggle */
+  /* ------------------------------------------- 11. Scroll progress bar */
+  // Drives #scroll-progress width from 0% to 100% as the page is scrolled.
+  // Visibility-aware: paused when tab is hidden; passive + rAF-debounced.
+  const progressBar = document.getElementById("scroll-progress");
+  if (progressBar && !reduceMotion) {
+    let pgRaf = null;
+    const updateProgress = () => {
+      pgRaf = null;
+      const h = document.documentElement;
+      const scrollable = h.scrollHeight - h.clientHeight;
+      if (scrollable > 0) {
+        progressBar.style.width = `${Math.min((h.scrollTop / scrollable) * 100, 100)}%`;
+      }
+    };
+    window.addEventListener("scroll", () => {
+      if (pgRaf) return;
+      pgRaf = requestAnimationFrame(updateProgress);
+    }, { passive: true });
+    updateProgress(); // set initial position on load
+  }
+
+  /* ---------------------------------------------- 12. Mobile nav toggle */
   const toggle = $("[data-nav-toggle]");
   const nav = $("[data-nav]");
   if (toggle && nav) {

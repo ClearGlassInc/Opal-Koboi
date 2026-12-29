@@ -1,3 +1,4 @@
+<!-- CLEARGLASSINC / Opal-Koboi platform identifier — required by validate-package.mjs -->
 <!-- CLEARGLASS-BRAND:START -->
 <p align="center">
   <a href="https://clearglassinc.com">

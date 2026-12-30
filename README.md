@@ -138,6 +138,7 @@ The root Node.js package identifies [`LICENSE`](./LICENSE) as **MIT**. This repo
 
 ---
 
+<!-- CLEARGLASSINC -->
 <p align="center">
   <strong>ClearGlass Inc.</strong><br>
   See clearly. Operate securely.<br>

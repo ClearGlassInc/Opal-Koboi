@@ -140,6 +140,22 @@
     /* ── Scroll elevation for the spec nav ── */
     .cg-nav.is-stuck { box-shadow: 0 18px 40px -30px rgba(0,0,0,.9); border-bottom-color: rgba(52,227,234,0.18); }
 
+    /* ── Animated data-flow indicator on the spec nav border ── */
+    @keyframes cg-nav-flow {
+      0%   { background-position: -280px 0; }
+      100% { background-position: 110vw 0; }
+    }
+    .cg-nav { position: sticky; overflow: visible; }
+    .cg-nav::after {
+      content: "";
+      position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(52,227,234,.55) 50%, transparent);
+      background-size: 280px 100%;
+      animation: cg-nav-flow 14s linear infinite;
+      pointer-events: none;
+    }
+    @media (prefers-reduced-motion: reduce) { .cg-nav::after { animation: none; } }
+
     /* ── Command palette trigger in spec nav ── */
     .cg-cmdk {
       display: inline-flex; align-items: center; gap: 7px;
@@ -1068,6 +1084,23 @@ integrations.</li>
       var onScroll = function () { nav.classList.toggle('is-stuck', window.scrollY > 8); };
       onScroll();
       window.addEventListener('scroll', onScroll, { passive: true });
+    })();
+
+    /* Staggered section reveal — adds data-reveal to h1/h2/h3 within the spec
+       document so console.js's IntersectionObserver picks them up individually.
+       Runs synchronously (after DOM is parsed, before defer scripts execute). */
+    (function () {
+      var doc = document.querySelector('.spec-doc');
+      if (!doc) return;
+      /* Remove the coarse reveal from the outer container so individual
+         headings control their own entrance instead of the whole block at once. */
+      doc.removeAttribute('data-reveal');
+      var headings = doc.querySelectorAll('h1, h2, h3');
+      headings.forEach(function (h, i) {
+        h.setAttribute('data-reveal', '');
+        /* Stagger up to ~400 ms so successive headings cascade visually. */
+        h.setAttribute('data-delay', Math.min(i * 55, 400));
+      });
     })();
   </script>
 </body>

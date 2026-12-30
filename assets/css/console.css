@@ -787,6 +787,23 @@ h1,h2,h3,h4 { font-family: var(--font-display); color: var(--text-hi); line-heig
   .metric::after { display: none; }
 }
 
+/* ── User-toggled motion disable — mirrors the preference query above.
+   The "Toggle Reduced Motion" command in the control surface adds
+   .cs-no-motion to :root. This block ensures that toggle also stops
+   the main-page animations, not just the control-surface ones. ── */
+:root.cs-no-motion *, :root.cs-no-motion *::before, :root.cs-no-motion *::after {
+  animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+}
+:root.cs-no-motion [data-reveal] { opacity: 1; transform: none; }
+:root.cs-no-motion .btn:hover { transform: none; }
+:root.cs-no-motion .field__scan,
+:root.cs-no-motion .field__scan-h,
+:root.cs-no-motion .radar__sweep,
+:root.cs-no-motion .glass--pulse { animation: none !important; }
+:root.cs-no-motion .metric__spark path { stroke-dashoffset: 0 !important; stroke-dasharray: none !important; }
+:root.cs-no-motion .metric::after { display: none; }
+
 /* ── Performance adaptive: data-perf="low" applied by JS on limited hardware ── */
 /* Dims and slows ambient background animations to save battery/CPU.             */
 /* The page remains fully functional and readable.                               */

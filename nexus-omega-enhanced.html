@@ -1193,6 +1193,34 @@
       const mapCtx = el.mapCanvas.getContext('2d');
       const trendCtx = el.trendCanvas.getContext('2d');
 
+      /* ─── Continuous Canvas animation ─────────────────────────────────── */
+      // Provides smooth node-pulse and link-flow-particle animations between
+      // the state-driven ticks (setInterval at 1800 ms). Fully respects
+      // prefers-reduced-motion and the Visibility API so it never burns CPU
+      // when the user cannot see the page.
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let animTime   = 0;   // accumulated ms since animation started
+      let rafId      = null;
+      let lastRafTs  = 0;
+
+      function animTick(ts) {
+        const dt = lastRafTs ? Math.min(ts - lastRafTs, 50) : 0;
+        lastRafTs = ts;
+        animTime += dt;
+        drawMap();
+        rafId = requestAnimationFrame(animTick);
+      }
+
+      function startAnimLoop() {
+        if (reduceMotion || rafId) return;
+        lastRafTs = 0;
+        rafId = requestAnimationFrame(animTick);
+      }
+
+      function stopAnimLoop() {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      }
+
       function clone(value) {
         return JSON.parse(JSON.stringify(value));
       }
@@ -1760,6 +1788,29 @@
           ctx.moveTo(ax, ay);
           ctx.lineTo(bx, by);
           ctx.stroke();
+
+          // Flow particle: a bright dot travelling along each active link.
+          if (!reduceMotion) {
+            const activeDomain =
+              state.settings.domain === 'advisor' ||
+              state.settings.domain === a.domain ||
+              state.settings.domain === b.domain;
+            if (activeDomain) {
+              const signalAvg = (a.signal + b.signal) / 2;
+              const speed = 0.22 + signalAvg * 0.004; // slower links feel more deliberate
+              const phase = ((animTime / 1000) * speed + (a.x * 3.7 + b.y * 2.3)) % 1.0;
+              const px = ax + (bx - ax) * phase;
+              const py = ay + (by - ay) * phase;
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(px, py, 2.6, 0, Math.PI * 2);
+              ctx.fillStyle = highlight ? 'rgba(255,255,255,0.90)' : 'rgba(0,255,200,0.80)';
+              ctx.shadowColor = highlight ? '#ffffff' : '#00ffc8';
+              ctx.shadowBlur = 6;
+              ctx.fill();
+              ctx.restore();
+            }
+          }
         });
         ctx.restore();
       }
@@ -1773,6 +1824,22 @@
           const selected = state.selectedNodeId === node.id;
           const radius = 7 + (node.criticality / 100) * 7;
           const color = activeDomain && modeMatch ? getDomainColor(node.domain) : 'rgba(99,127,145,0.55)';
+
+          // Expanding pulse ring on critical/active nodes (time-based, staggered per node).
+          if (!reduceMotion && activeDomain && modeMatch && node.criticality > 55) {
+            const t = animTime / 1000;
+            const phase = (t * 1.1 + node.x * 4.8 + node.y * 3.3) % 1.0;
+            const pulseRadius = radius * (2.6 + phase * 2.4);
+            const pulseAlpha  = Math.max(0, 0.5 * (1.0 - phase));
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(x, y, pulseRadius, 0, Math.PI * 2);
+            ctx.strokeStyle = colorize(color, pulseAlpha);
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([]);
+            ctx.stroke();
+            ctx.restore();
+          }
 
           ctx.save();
           ctx.beginPath();
@@ -2064,12 +2131,15 @@
 
         el.mapCanvas.addEventListener('click', handleMapClick);
 
-        // Pause the simulation ticker when the tab is hidden to save CPU.
+        // Pause both the simulation ticker and the Canvas animation loop when
+        // the tab is hidden to save CPU in background tabs.
         document.addEventListener('visibilitychange', () => {
           if (document.hidden) {
             stopTicker();
-          } else if (state.running) {
-            startTicker();
+            stopAnimLoop();
+          } else {
+            if (state.running) startTicker();
+            startAnimLoop();
           }
         });
       }
@@ -2119,6 +2189,7 @@
         renderAllDynamic();
         bindEvents();
         startTicker();
+        startAnimLoop(); // begin continuous Canvas animation (skipped if reduceMotion)
         logLine('Enhanced command center initialized successfully.', 'ok');
         logLine(`Operator note: ${state.settings.annotation}`, 'info');
       }

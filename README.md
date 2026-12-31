@@ -5,7 +5,7 @@
   </a>
 </p>
 
-<h1 align="center">ClearGlass Inc. · Opal-Koboi</h1>
+<h1 align="center">CLEARGLASSINC · Opal-Koboi</h1>
 
 <p align="center">
   <strong>Transparency Is Infrastructure.</strong><br>

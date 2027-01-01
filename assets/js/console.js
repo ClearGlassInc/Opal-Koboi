@@ -85,6 +85,11 @@
           });
         });
       }, { passive: true });
+      // When cursor leaves the viewport, clear inline transforms so CSS drift animations resume.
+      window.addEventListener("pointerleave", () => {
+        if (bloomRaf) { cancelAnimationFrame(bloomRaf); bloomRaf = null; }
+        blooms.forEach((b) => { b.style.transform = ""; });
+      }, { passive: true });
     }
   }
 

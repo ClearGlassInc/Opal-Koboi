@@ -787,6 +787,27 @@ h1,h2,h3,h4 { font-family: var(--font-display); color: var(--text-hi); line-heig
   .metric::after { display: none; }
 }
 
+/* ── Spec-doc entrance — CSS-driven reveal so it works without IO ── */
+@keyframes spec-doc-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+.spec-doc {
+  animation: spec-doc-in .7s var(--ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spec-doc { animation: none; }
+}
+
+/* Spec H2 signal-line — subtle left-border pulse on scroll reveal */
+.spec-doc h2[data-reveal].is-in {
+  animation: spec-h2-in .55s var(--ease-out) both;
+}
+@keyframes spec-h2-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: none; }
+}
+
 /* ── Performance adaptive: data-perf="low" applied by JS on limited hardware ── */
 /* Dims and slows ambient background animations to save battery/CPU.             */
 /* The page remains fully functional and readable.                               */

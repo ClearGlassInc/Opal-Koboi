@@ -211,6 +211,8 @@
       });
     },
     buildCommands() {
+      // Page-specific override: set window.CG_PALETTE_COMMANDS before this script loads.
+      if (Array.isArray(window.CG_PALETTE_COMMANDS)) return window.CG_PALETTE_COMMANDS;
       const go = (sel) => () => {
         const t = $(sel); if (!t) return;
         t.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
